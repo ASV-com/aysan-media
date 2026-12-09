@@ -311,6 +311,16 @@ def tekstcontrole(s):
         for w in VERBODEN:
             if w in v:
                 fouten.append('%s bevat "%s": %s' % (veld, w, s.get(veld)))
+    # Format (besluit V 9-12-2026, evaluatie reels 25-11 t/m 5-12): 1 product per reel, haak = concreet probleem.
+    hook = (s.get('hook') or '').strip().lower()
+    if '?' not in hook:
+        fouten.append('hook moet een probleem of vraag zijn (met ?): %s' % s.get('hook'))
+    if hook.startswith(('welke', 'rij jij', 'rijd jij', 'wat rijd')):
+        fouten.append('geen "welke rijd jij"-haak (leverde 0 reacties); noem een concreet probleem: %s' % s.get('hook'))
+    if not (s.get('price') or '').strip():
+        fouten.append('price ontbreekt: 1 product per reel, met exacte Shopify-prijs')
+    if len(s.get('images') or []) > 3:
+        fouten.append('max 3 foto\'s, allemaal van hetzelfde product')
     if fouten:
         sys.exit('GEWEIGERD (tekst in beeld): ' + '; '.join(fouten) +
                  '. Gebruik productnaam of klantvoordeel, nooit interne formatnamen of niet-toegestane claims.')
